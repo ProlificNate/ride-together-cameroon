@@ -17,9 +17,14 @@ import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppResultsRouteImport } from './routes/_app/results'
+import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
+import { Route as AppBookingsRouteImport } from './routes/_app/bookings'
 import { Route as AppRidesRideIdRouteImport } from './routes/_app/rides/$rideId'
+import { Route as AppProfileUserIdRouteImport } from './routes/_app/profile/$userId'
+import { Route as AppDriverTripsRouteImport } from './routes/_app/driver/trips'
 import { Route as AppDriverRequestsRouteImport } from './routes/_app/driver/requests'
 import { Route as AppDriverPostRouteImport } from './routes/_app/driver/post'
+import { Route as AppDriverActiveRouteImport } from './routes/_app/driver/active'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -59,9 +64,29 @@ const AppResultsRoute = AppResultsRouteImport.update({
   path: '/results',
   getParentRoute: () => AppRoute,
 } as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBookingsRoute = AppBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppRidesRideIdRoute = AppRidesRideIdRouteImport.update({
   id: '/rides/$rideId',
   path: '/rides/$rideId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileUserIdRoute = AppProfileUserIdRouteImport.update({
+  id: '/profile/$userId',
+  path: '/profile/$userId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDriverTripsRoute = AppDriverTripsRouteImport.update({
+  id: '/driver/trips',
+  path: '/driver/trips',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDriverRequestsRoute = AppDriverRequestsRouteImport.update({
@@ -74,78 +99,113 @@ const AppDriverPostRoute = AppDriverPostRouteImport.update({
   path: '/driver/post',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDriverActiveRoute = AppDriverActiveRouteImport.update({
+  id: '/driver/active',
+  path: '/driver/active',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/bookings': typeof AppBookingsRoute
+  '/notifications': typeof AppNotificationsRoute
   '/results': typeof AppResultsRoute
   '/search': typeof AppSearchRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/verify-phone': typeof AuthVerifyPhoneRoute
+  '/driver/active': typeof AppDriverActiveRoute
   '/driver/post': typeof AppDriverPostRoute
   '/driver/requests': typeof AppDriverRequestsRoute
+  '/driver/trips': typeof AppDriverTripsRoute
+  '/profile/$userId': typeof AppProfileUserIdRoute
   '/rides/$rideId': typeof AppRidesRideIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
+  '/bookings': typeof AppBookingsRoute
+  '/notifications': typeof AppNotificationsRoute
   '/results': typeof AppResultsRoute
   '/search': typeof AppSearchRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/verify-phone': typeof AuthVerifyPhoneRoute
+  '/driver/active': typeof AppDriverActiveRoute
   '/driver/post': typeof AppDriverPostRoute
   '/driver/requests': typeof AppDriverRequestsRoute
+  '/driver/trips': typeof AppDriverTripsRoute
+  '/profile/$userId': typeof AppProfileUserIdRoute
   '/rides/$rideId': typeof AppRidesRideIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/_app/bookings': typeof AppBookingsRoute
+  '/_app/notifications': typeof AppNotificationsRoute
   '/_app/results': typeof AppResultsRoute
   '/_app/search': typeof AppSearchRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_auth/verify-phone': typeof AuthVerifyPhoneRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/driver/active': typeof AppDriverActiveRoute
   '/_app/driver/post': typeof AppDriverPostRoute
   '/_app/driver/requests': typeof AppDriverRequestsRoute
+  '/_app/driver/trips': typeof AppDriverTripsRoute
+  '/_app/profile/$userId': typeof AppProfileUserIdRoute
   '/_app/rides/$rideId': typeof AppRidesRideIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bookings'
+    | '/notifications'
     | '/results'
     | '/search'
     | '/login'
     | '/register'
     | '/verify-phone'
+    | '/driver/active'
     | '/driver/post'
     | '/driver/requests'
+    | '/driver/trips'
+    | '/profile/$userId'
     | '/rides/$rideId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bookings'
+    | '/notifications'
     | '/results'
     | '/search'
     | '/login'
     | '/register'
     | '/verify-phone'
+    | '/driver/active'
     | '/driver/post'
     | '/driver/requests'
+    | '/driver/trips'
+    | '/profile/$userId'
     | '/rides/$rideId'
   id:
     | '__root__'
     | '/_app'
     | '/_auth'
+    | '/_app/bookings'
+    | '/_app/notifications'
     | '/_app/results'
     | '/_app/search'
     | '/_auth/login'
     | '/_auth/register'
     | '/_auth/verify-phone'
     | '/_app/'
+    | '/_app/driver/active'
     | '/_app/driver/post'
     | '/_app/driver/requests'
+    | '/_app/driver/trips'
+    | '/_app/profile/$userId'
     | '/_app/rides/$rideId'
   fileRoutesById: FileRoutesById
 }
@@ -212,11 +272,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppResultsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/bookings': {
+      id: '/_app/bookings'
+      path: '/bookings'
+      fullPath: '/bookings'
+      preLoaderRoute: typeof AppBookingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/rides/$rideId': {
       id: '/_app/rides/$rideId'
       path: '/rides/$rideId'
       fullPath: '/rides/$rideId'
       preLoaderRoute: typeof AppRidesRideIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/$userId': {
+      id: '/_app/profile/$userId'
+      path: '/profile/$userId'
+      fullPath: '/profile/$userId'
+      preLoaderRoute: typeof AppProfileUserIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/driver/trips': {
+      id: '/_app/driver/trips'
+      path: '/driver/trips'
+      fullPath: '/driver/trips'
+      preLoaderRoute: typeof AppDriverTripsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/driver/requests': {
@@ -233,24 +321,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDriverPostRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/driver/active': {
+      id: '/_app/driver/active'
+      path: '/driver/active'
+      fullPath: '/driver/active'
+      preLoaderRoute: typeof AppDriverActiveRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppBookingsRoute: typeof AppBookingsRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppResultsRoute: typeof AppResultsRoute
   AppSearchRoute: typeof AppSearchRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppDriverActiveRoute: typeof AppDriverActiveRoute
   AppDriverPostRoute: typeof AppDriverPostRoute
   AppDriverRequestsRoute: typeof AppDriverRequestsRoute
+  AppDriverTripsRoute: typeof AppDriverTripsRoute
+  AppProfileUserIdRoute: typeof AppProfileUserIdRoute
   AppRidesRideIdRoute: typeof AppRidesRideIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBookingsRoute: AppBookingsRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppResultsRoute: AppResultsRoute,
   AppSearchRoute: AppSearchRoute,
   AppIndexRoute: AppIndexRoute,
+  AppDriverActiveRoute: AppDriverActiveRoute,
   AppDriverPostRoute: AppDriverPostRoute,
   AppDriverRequestsRoute: AppDriverRequestsRoute,
+  AppDriverTripsRoute: AppDriverTripsRoute,
+  AppProfileUserIdRoute: AppProfileUserIdRoute,
   AppRidesRideIdRoute: AppRidesRideIdRoute,
 }
 
