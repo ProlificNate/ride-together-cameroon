@@ -11,9 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AuthVerifyPhoneRouteImport } from './routes/_auth/verify-phone'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AppSearchRouteImport } from './routes/_app/search'
+import { Route as AppResultsRouteImport } from './routes/_app/results'
+import { Route as AppRidesRideIdRouteImport } from './routes/_app/rides/$rideId'
+import { Route as AppDriverRequestsRouteImport } from './routes/_app/driver/requests'
+import { Route as AppDriverPostRouteImport } from './routes/_app/driver/post'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
@@ -22,6 +28,11 @@ const AuthRoute = AuthRouteImport.update({
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
 } as any)
 const AuthVerifyPhoneRoute = AuthVerifyPhoneRouteImport.update({
   id: '/verify-phone',
@@ -38,43 +49,108 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
+const AppSearchRoute = AppSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppResultsRoute = AppResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRidesRideIdRoute = AppRidesRideIdRouteImport.update({
+  id: '/rides/$rideId',
+  path: '/rides/$rideId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDriverRequestsRoute = AppDriverRequestsRouteImport.update({
+  id: '/driver/requests',
+  path: '/driver/requests',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDriverPostRoute = AppDriverPostRouteImport.update({
+  id: '/driver/post',
+  path: '/driver/post',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof AuthRouteWithChildren
+  '/': typeof AppIndexRoute
+  '/results': typeof AppResultsRoute
+  '/search': typeof AppSearchRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/verify-phone': typeof AuthVerifyPhoneRoute
+  '/driver/post': typeof AppDriverPostRoute
+  '/driver/requests': typeof AppDriverRequestsRoute
+  '/rides/$rideId': typeof AppRidesRideIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof AuthRouteWithChildren
+  '/': typeof AppIndexRoute
+  '/results': typeof AppResultsRoute
+  '/search': typeof AppSearchRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
   '/verify-phone': typeof AuthVerifyPhoneRoute
+  '/driver/post': typeof AppDriverPostRoute
+  '/driver/requests': typeof AppDriverRequestsRoute
+  '/rides/$rideId': typeof AppRidesRideIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/_app': typeof AppRoute
+  '/_app': typeof AppRouteWithChildren
   '/_auth': typeof AuthRouteWithChildren
+  '/_app/results': typeof AppResultsRoute
+  '/_app/search': typeof AppSearchRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
   '/_auth/verify-phone': typeof AuthVerifyPhoneRoute
+  '/_app/': typeof AppIndexRoute
+  '/_app/driver/post': typeof AppDriverPostRoute
+  '/_app/driver/requests': typeof AppDriverRequestsRoute
+  '/_app/rides/$rideId': typeof AppRidesRideIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register' | '/verify-phone'
+  fullPaths:
+    | '/'
+    | '/results'
+    | '/search'
+    | '/login'
+    | '/register'
+    | '/verify-phone'
+    | '/driver/post'
+    | '/driver/requests'
+    | '/rides/$rideId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register' | '/verify-phone'
+  to:
+    | '/'
+    | '/results'
+    | '/search'
+    | '/login'
+    | '/register'
+    | '/verify-phone'
+    | '/driver/post'
+    | '/driver/requests'
+    | '/rides/$rideId'
   id:
     | '__root__'
     | '/_app'
     | '/_auth'
+    | '/_app/results'
+    | '/_app/search'
     | '/_auth/login'
     | '/_auth/register'
     | '/_auth/verify-phone'
+    | '/_app/'
+    | '/_app/driver/post'
+    | '/_app/driver/requests'
+    | '/_app/rides/$rideId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AppRoute: typeof AppRoute
+  AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
 }
 
@@ -93,6 +169,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_auth/verify-phone': {
       id: '/_auth/verify-phone'
@@ -115,8 +198,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_app/search': {
+      id: '/_app/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof AppSearchRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/results': {
+      id: '/_app/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof AppResultsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rides/$rideId': {
+      id: '/_app/rides/$rideId'
+      path: '/rides/$rideId'
+      fullPath: '/rides/$rideId'
+      preLoaderRoute: typeof AppRidesRideIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/driver/requests': {
+      id: '/_app/driver/requests'
+      path: '/driver/requests'
+      fullPath: '/driver/requests'
+      preLoaderRoute: typeof AppDriverRequestsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/driver/post': {
+      id: '/_app/driver/post'
+      path: '/driver/post'
+      fullPath: '/driver/post'
+      preLoaderRoute: typeof AppDriverPostRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
+
+interface AppRouteChildren {
+  AppResultsRoute: typeof AppResultsRoute
+  AppSearchRoute: typeof AppSearchRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppDriverPostRoute: typeof AppDriverPostRoute
+  AppDriverRequestsRoute: typeof AppDriverRequestsRoute
+  AppRidesRideIdRoute: typeof AppRidesRideIdRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppResultsRoute: AppResultsRoute,
+  AppSearchRoute: AppSearchRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppDriverPostRoute: AppDriverPostRoute,
+  AppDriverRequestsRoute: AppDriverRequestsRoute,
+  AppRidesRideIdRoute: AppRidesRideIdRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AuthRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
@@ -133,7 +271,7 @@ const AuthRouteChildren: AuthRouteChildren = {
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  AppRoute: AppRoute,
+  AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
 }
 export const routeTree = rootRouteImport
