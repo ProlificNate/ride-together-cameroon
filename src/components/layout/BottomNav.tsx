@@ -31,11 +31,11 @@ export function BottomNav() {
       )}
       <nav className="fixed bottom-0 inset-x-0 z-20 h-16 bg-background border-t border-border/40 grid grid-cols-4">
         {TABS.map((tab) => {
+          const to = tab.to as string;
           const active =
-            tab.to === "/"
+            to === "/"
               ? path === "/"
-              : path === tab.to ||
-                (tab.to !== "/" && path.startsWith(tab.to.split("/")[1] ? `/${tab.to.split("/")[1]}` : tab.to));
+              : path === to || path.startsWith(to + "/");
           const Icon = tab.icon;
           const isProfile = tab.to === "/profile/me";
           return (
