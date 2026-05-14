@@ -1,12 +1,10 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Suspense, useState } from "react";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { createTripApi } from "@/api/trips";
-import { createBookingApi } from "@/api/bookings";
-import { useAxios } from "@/hooks/useAxios";
-import { useBookingRealtime } from "@/hooks/useBookingRealtime";
+import { useAuth } from "@clerk/clerk-react";
+import { supabaseWithToken } from "@/lib/supabaseClient";
 import type { Booking } from "@/types";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StarRating } from "@/components/ui/StarRating";
 import { Button } from "@/components/ui/button";
 import { TripStatusBadge } from "@/components/trip/TripStatusBadge";
@@ -40,15 +38,33 @@ interface RequestRowProps {
 }
 
 function RequestRow({ booking, onResolved }: RequestRowProps) {
-  const client = useAxios();
+  const { getToken } = useAuth();
   const [hidden, setHidden] = useState(false);
   const [status, setStatus] = useState<"pending" | "confirmed" | "declined">(
     "pending",
   );
 
   const mutation = useMutation({
-    mutationFn: (action: "accept" | "decline") =>
-      createBookingApi(client).respond(booking.id, action),
+    mutationFn: async (action: "accept" | "decline") => {
+      const token = await getToken({ template: "supabase" });
+      if (!token) throw new Error("Not authenticated");
+      
+      const newStatus = action === "accept" ? "confirmed" : "declined";
+      const { error } = await supabaseWithToken(token)
+        .from("bookings")
+        .update({ status: newStatus })
+        .eq("id", booking.id);
+      
+      if (error) throw error;
+      
+      // If accepted, decrement seats_left on the trip
+      if (action === "accept") {
+        const { error: tripError } = await supabaseWithToken(token).rpc('decrement_seats', { 
+          trip_id: booking.tripId 
+        });
+        if (tripError) console.error("Could not decrement seats:", tripError);
+      }
+    },
     onMutate: (action) => {
       setStatus(action === "accept" ? "confirmed" : "declined");
       if (action === "decline") {
@@ -76,6 +92,7 @@ function RequestRow({ booking, onResolved }: RequestRowProps) {
     >
       <div className="flex items-center gap-3">
         <Avatar className="h-10 w-10">
+          <AvatarImage src={booking.rider.avatarUrl ?? undefined} />
           <AvatarFallback className="bg-brand-light text-brand-dark text-sm font-semibold">
             {initials(booking.rider.name)}
           </AvatarFallback>
@@ -120,12 +137,60 @@ function RequestRow({ booking, onResolved }: RequestRowProps) {
   );
 }
 
+function mapBooking(b: Record<string, any>): Booking {
+  const trip = b.trip;
+  const rider = b.rider;
+  return {
+    id: b.id,
+    tripId: b.trip_id,
+    riderId: b.rider_id,
+    status: b.status,
+    createdAt: b.created_at,
+    trip: {
+      id: trip.id,
+      driverId: trip.driver_id,
+      origin: trip.origin,
+      destination: trip.destination,
+      departureTime: trip.departure_time,
+      seatsTotal: trip.seats_total,
+      seatsLeft: trip.seats_left,
+      pricePerSeat: trip.price_per_seat,
+      status: trip.status,
+    } as any,
+    rider: {
+      id: rider.id,
+      name: rider.name,
+      avatarUrl: rider.avatar_url,
+      avgRating: rider.avg_rating,
+      reviewCount: rider.review_count,
+      verified: rider.verified,
+    } as any
+  };
+}
+
 function RequestsList() {
-  const client = useAxios();
+  const { getToken, userId } = useAuth();
   const { data: bookings } = useSuspenseQuery({
-    queryKey: ["trips", "pending-requests"],
-    queryFn: () => createBookingApi(client).getPending(),
+    queryKey: ["trips", "pending-requests", userId],
+    queryFn: async () => {
+      const token = await getToken({ template: "supabase" });
+      if (!token || !userId) return [];
+      
+      const { data, error } = await supabaseWithToken(token)
+        .from("bookings")
+        .select(`
+          *,
+          trip:trips!bookings_trip_id_fkey(*),
+          rider:profiles!bookings_rider_id_fkey(*)
+        `)
+        .eq("status", "pending")
+        .eq("trip.driver_id", userId);
+      
+      if (error) throw error;
+      return (data ?? []).map(mapBooking);
+    },
   });
+  
   const queryClient = useQueryClient();
   const [resolved, setResolved] = useState<Record<string, "confirmed" | "declined">>({});
 
@@ -147,7 +212,6 @@ function RequestsList() {
     );
   }
 
-  // Group by trip id
   const groups = new Map<string, Booking[]>();
   for (const b of visiblePending) {
     const arr = groups.get(b.tripId) ?? [];
@@ -173,7 +237,6 @@ function TripGroup({
 }) {
   const [open, setOpen] = useState(true);
   const trip = items[0].trip;
-  useBookingRealtime(trip.id);
   return (
     <div>
       <button

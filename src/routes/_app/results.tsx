@@ -2,12 +2,12 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { createTripApi } from "@/api/trips";
-import { useAxios } from "@/hooks/useAxios";
+import { supabase } from "@/lib/supabaseClient";
 import { TripCard } from "@/components/trip/TripCard";
 import { MapView } from "@/components/map/MapView";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import type { Trip } from "@/types";
 
 const searchSchema = z.object({
   origin: z.string().default(""),
@@ -41,13 +41,65 @@ function CardSkeleton() {
   );
 }
 
+function mapTrip(t: Record<string, unknown>): Trip {
+  const driver = (t.driver ?? {}) as Record<string, unknown>;
+  return {
+    id: t.id as string,
+    driverId: t.driver_id as string,
+    driver: {
+      id: driver.id as string ?? "",
+      name: driver.name as string ?? "Driver",
+      phone: (driver.phone as string) ?? null,
+      carPlate: (driver.car_plate as string) ?? null,
+      avatarUrl: (driver.avatar_url as string) ?? null,
+      avgRating: (driver.avg_rating as number) ?? 0,
+      reviewCount: (driver.review_count as number) ?? 0,
+      role: (driver.role as Trip["driver"]["role"]) ?? "driver",
+      verified: (driver.verified as boolean) ?? false,
+      memberSince: (driver.created_at as string) ?? new Date().toISOString(),
+    },
+    origin: t.origin as string,
+    destination: t.destination as string,
+    originCoords: { lat: 0, lng: 0 },
+    destinationCoords: { lat: 0, lng: 0 },
+    departureTime: t.departure_time as string,
+    seatsTotal: t.seats_total as number,
+    seatsLeft: t.seats_left as number,
+    pricePerSeat: t.price_per_seat as number,
+    status: t.status as Trip["status"],
+  };
+}
+
 function ResultsList() {
   const params = Route.useSearch();
   const navigate = useNavigate();
-  const client = useAxios();
+
   const { data: trips } = useSuspenseQuery({
     queryKey: ["trips", "search", params],
-    queryFn: () => createTripApi(client).search(params),
+    queryFn: async () => {
+      let query = supabase
+        .from("trips")
+        .select("*, driver:profiles!trips_driver_id_fkey(*)")
+        .in("status", ["pending", "confirmed"])
+        .gt("seats_left", 0);
+
+      if (params.origin) {
+        query = query.ilike("origin", `%${params.origin}%`);
+      }
+      if (params.destination) {
+        query = query.ilike("destination", `%${params.destination}%`);
+      }
+      if (params.date) {
+        query = query.gte("departure_time", `${params.date}T00:00:00Z`)
+                     .lte("departure_time", `${params.date}T23:59:59Z`);
+      } else {
+        query = query.gte("departure_time", new Date().toISOString());
+      }
+
+      const { data, error } = await query.order("departure_time", { ascending: true });
+      if (error) throw error;
+      return (data ?? []).map(mapTrip);
+    },
   });
 
   if (trips.length === 0) {
