@@ -125,7 +125,7 @@ function HomePage() {
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold">Upcoming rides</h2>
-          <Link to="/search" className="text-xs text-primary font-medium">
+          <Link to="/results" className="text-xs text-primary font-medium">
             See all
           </Link>
         </div>
