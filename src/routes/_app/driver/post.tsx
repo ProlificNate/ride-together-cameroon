@@ -3,12 +3,12 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
+import { useAuth } from "@clerk/clerk-react";
+import { supabaseWithToken } from "@/lib/supabaseClient";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { MapView } from "@/components/map/MapView";
-import { createTripApi } from "@/api/trips";
-import { useAxios } from "@/hooks/useAxios";
 import { MapPin, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,7 +28,9 @@ export const Route = createFileRoute("/_app/driver/post")({
 
 function PostTripPage() {
   const navigate = useNavigate();
+  const { getToken, userId } = useAuth();
   const today = new Date().toISOString().slice(0, 10);
+
   const {
     register,
     handleSubmit,
@@ -46,30 +48,43 @@ function PostTripPage() {
     },
   });
 
-  const client = useAxios();
-
   const mutation = useMutation({
-    mutationFn: (d: FormData) =>
-      createTripApi(client).post({
-        origin: d.origin,
-        destination: d.destination,
-        originCoords: { lat: 0, lng: 0 },
-        destinationCoords: { lat: 0, lng: 0 },
-        departureTime: `${d.date}T${d.time}:00`,
-        seats: d.seats,
-        pricePerSeat: d.pricePerSeat,
-      }),
+    mutationFn: async (d: FormData) => {
+      const token = await getToken({ template: "supabase" });
+      if (!token || !userId) throw new Error("Not authenticated");
+      
+      const { data, error } = await supabaseWithToken(token)
+        .from("trips")
+        .insert({
+          driver_id: userId,
+          origin: d.origin,
+          destination: d.destination,
+          departure_time: `${d.date}T${d.time}:00`,
+          seats_total: d.seats,
+          seats_left: d.seats,
+          price_per_seat: d.pricePerSeat,
+          status: "pending",
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
     onSuccess: () => {
       toast.success("Trip posted");
       navigate({ to: "/driver/trips" });
     },
-    onError: () => toast.error("Could not post trip."),
+    onError: (err: any) => {
+      console.error(err);
+      toast.error("Could not post trip.");
+    },
   });
 
   return (
     <form
       onSubmit={handleSubmit((d) => mutation.mutate(d))}
-      className="space-y-4 pt-2"
+      className="space-y-4 pt-2 pb-6"
     >
       <div>
         <Label htmlFor="origin">Origin</Label>
@@ -106,7 +121,7 @@ function PostTripPage() {
       </div>
 
       <div>
-        <Label className="mb-1 block">Route preview</Label>
+        <Label className="mb-1 block text-sm">Route preview</Label>
         <MapView height="160px" />
       </div>
 
@@ -128,7 +143,7 @@ function PostTripPage() {
       </div>
 
       <div>
-        <Label>Seats available</Label>
+        <Label className="text-sm">Seats available</Label>
         <Controller
           control={control}
           name="seats"
