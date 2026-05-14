@@ -20,6 +20,9 @@ function ProfilePage() {
   const { user, isLoaded } = useUser();
   const { getToken } = useAuth();
   const queryClient = useQueryClient();
+  const { userId } = Route.useParams();
+
+  const isOwnProfile = user?.id === userId;
 
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [phoneInput, setPhoneInput] = useState("");
@@ -28,22 +31,22 @@ function ProfilePage() {
   const [carInput, setCarInput] = useState("");
 
   const { data: profile, isLoading: isProfileLoading } = useQuery({
-    queryKey: ["profile", user?.id],
+    queryKey: ["profile", userId],
     queryFn: async () => {
-      if (!user?.id) return null;
+      if (!userId) return null;
       const token = await getToken({ template: "supabase" });
-      if (!token) return null;
+      const client = token ? supabaseWithToken(token) : (await import("@/lib/supabaseClient")).supabase;
       
-      const { data, error } = await supabaseWithToken(token)
+      const { data, error } = await client
         .from("profiles")
         .select("*")
-        .eq("id", user.id)
+        .eq("id", userId)
         .single();
         
       if (error) throw error;
       return data;
     },
-    enabled: !!user?.id,
+    enabled: !!userId,
   });
 
   const updateProfileMutation = useMutation({
@@ -78,8 +81,8 @@ function ProfilePage() {
 
   if (!user || !profile) return null;
 
-  const initials = (user.fullName ?? user.username ?? "U")
-    .split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase();
+  const initials = (profile.name ?? "U")
+    .split(" ").map((p: string) => p[0]).slice(0, 2).join("").toUpperCase();
 
   const handlePhoneSave = () => {
     updateProfileMutation.mutate({ phone: phoneInput || null });
@@ -98,7 +101,7 @@ function ProfilePage() {
     <div className="pt-4 space-y-6 pb-20">
       <div className="flex flex-col items-center gap-3">
         <Avatar className="h-20 w-20">
-          <AvatarImage src={user.imageUrl} alt={user.fullName ?? ""} />
+          <AvatarImage src={profile.avatar_url ?? undefined} alt={profile.name ?? ""} />
           <AvatarFallback className="bg-brand-light text-brand-dark text-xl font-bold">
             {initials}
           </AvatarFallback>
@@ -125,17 +128,18 @@ function ProfilePage() {
       <div className="border border-border rounded-xl p-4 space-y-4 bg-card shadow-sm">
         <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Account Details</h2>
         
-        {/* Email - Not editable here */}
-        <div className="flex justify-between items-center text-sm">
-          <span className="text-muted-foreground">Email</span>
-          <span className="font-medium">{user.primaryEmailAddress?.emailAddress}</span>
-        </div>
+        {isOwnProfile && (
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">Email</span>
+            <span className="font-medium">{user.primaryEmailAddress?.emailAddress}</span>
+          </div>
+        )}
 
         {/* Phone */}
         <div className="flex flex-col gap-2">
           <div className="flex justify-between items-center text-sm">
             <span className="text-muted-foreground">Phone Number</span>
-            {!isEditingPhone ? (
+            {!isEditingPhone && isOwnProfile ? (
               <div className="flex items-center gap-2">
                 <span className="font-medium">{profile.phone || "Not set"}</span>
                 <button 
@@ -148,6 +152,8 @@ function ProfilePage() {
                   <Edit2 className="h-4 w-4" />
                 </button>
               </div>
+            ) : !isEditingPhone ? (
+              <span className="font-medium">{profile.phone || "Not provided"}</span>
             ) : null}
           </div>
           {isEditingPhone && (
@@ -169,7 +175,7 @@ function ProfilePage() {
           <div className="flex flex-col gap-2 pt-2 border-t">
             <div className="flex justify-between items-center text-sm">
               <span className="text-muted-foreground">Car Number Plate</span>
-              {!isEditingCar ? (
+              {!isEditingCar && isOwnProfile ? (
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{profile.car_plate || "Not set"}</span>
                   <button 
@@ -182,6 +188,8 @@ function ProfilePage() {
                     <Edit2 className="h-4 w-4" />
                   </button>
                 </div>
+              ) : !isEditingCar ? (
+                <span className="font-medium">{profile.car_plate || "Not provided"}</span>
               ) : null}
             </div>
             {isEditingCar && (
