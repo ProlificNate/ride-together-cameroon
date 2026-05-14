@@ -21,8 +21,9 @@ function ProfilePage() {
   const { getToken } = useAuth();
   const queryClient = useQueryClient();
   const { userId } = Route.useParams();
-
-  const isOwnProfile = user?.id === userId;
+  
+  const targetUserId = userId === "me" ? user?.id : userId;
+  const isOwnProfile = user?.id === targetUserId;
 
   const [isEditingPhone, setIsEditingPhone] = useState(false);
   const [phoneInput, setPhoneInput] = useState("");
@@ -31,22 +32,22 @@ function ProfilePage() {
   const [carInput, setCarInput] = useState("");
 
   const { data: profile, isLoading: isProfileLoading } = useQuery({
-    queryKey: ["profile", userId],
+    queryKey: ["profile", targetUserId],
     queryFn: async () => {
-      if (!userId) return null;
+      if (!targetUserId) return null;
       const token = await getToken({ template: "supabase" });
       const client = token ? supabaseWithToken(token) : (await import("@/lib/supabaseClient")).supabase;
       
       const { data, error } = await client
         .from("profiles")
         .select("*")
-        .eq("id", userId)
+        .eq("id", targetUserId)
         .single();
         
       if (error) throw error;
       return data;
     },
-    enabled: !!userId,
+    enabled: !!targetUserId,
   });
 
   const updateProfileMutation = useMutation({
