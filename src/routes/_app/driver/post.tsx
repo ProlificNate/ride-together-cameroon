@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { MapView } from "@/components/map/MapView";
-import { postTrip } from "@/api/trips";
+import { createTripApi } from "@/api/trips";
+import { useAxios } from "@/hooks/useAxios";
 import { MapPin, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,9 +46,11 @@ function PostTripPage() {
     },
   });
 
+  const client = useAxios();
+
   const mutation = useMutation({
     mutationFn: (d: FormData) =>
-      postTrip({
+      createTripApi(client).post({
         origin: d.origin,
         destination: d.destination,
         originCoords: { lat: 0, lng: 0 },

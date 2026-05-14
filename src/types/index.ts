@@ -3,7 +3,8 @@ export type UserRole = "rider" | "driver" | "both";
 export interface User {
   id: string;
   name: string;
-  phone: string;
+  phone: string | null;
+  carPlate: string | null;
   avatarUrl: string | null;
   avgRating: number;
   reviewCount: number;

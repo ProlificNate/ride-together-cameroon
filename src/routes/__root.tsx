@@ -7,7 +7,10 @@ import {
   Link,
   useRouter,
 } from "@tanstack/react-router";
+import { ClerkProvider, useAuth } from "@clerk/clerk-react";
 import { Toaster } from "@/components/ui/sonner";
+
+const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string;
 
 import appCss from "../styles.css?url";
 
@@ -51,7 +54,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient; auth: { userId: string | null } }>()({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -85,12 +88,33 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function RootComponent() {
+function AppContent() {
   const { queryClient } = Route.useRouteContext();
+  const { userId } = useAuth();
+  const router = useRouter();
+
+  if (router.options.context) {
+    // Inject dynamic auth state into context for beforeLoad to use
+    router.options.context.auth = { userId: userId ?? null };
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <Toaster position="top-center" />
     </QueryClientProvider>
+  );
+}
+
+function RootComponent() {
+  const router = useRouter();
+  return (
+    <ClerkProvider
+      publishableKey={CLERK_PUBLISHABLE_KEY}
+      routerPush={(to: string) => router.navigate({ to })}
+      routerReplace={(to: string) => router.navigate({ to, replace: true })}
+    >
+      <AppContent />
+    </ClerkProvider>
   );
 }
