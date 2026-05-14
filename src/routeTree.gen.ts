@@ -12,13 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
 import { Route as AuthOnboardingRouteImport } from './routes/_auth/onboarding'
-import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppResultsRouteImport } from './routes/_app/results'
 import { Route as AppNotificationsRouteImport } from './routes/_app/notifications'
 import { Route as AppBookingsRouteImport } from './routes/_app/bookings'
+import { Route as AuthRegisterSplatRouteImport } from './routes/_auth/register.$'
+import { Route as AuthLoginSplatRouteImport } from './routes/_auth/login.$'
 import { Route as AppRidesRideIdRouteImport } from './routes/_app/rides/$rideId'
 import { Route as AppProfileUserIdRouteImport } from './routes/_app/profile/$userId'
 import { Route as AppDriverTripsRouteImport } from './routes/_app/driver/trips'
@@ -39,19 +39,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AuthRegisterRoute = AuthRegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthOnboardingRoute = AuthOnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthLoginRoute = AuthLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
   getParentRoute: () => AuthRoute,
 } as any)
 const AppSearchRoute = AppSearchRouteImport.update({
@@ -73,6 +63,16 @@ const AppBookingsRoute = AppBookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
   getParentRoute: () => AppRoute,
+} as any)
+const AuthRegisterSplatRoute = AuthRegisterSplatRouteImport.update({
+  id: '/register/$',
+  path: '/register/$',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthLoginSplatRoute = AuthLoginSplatRouteImport.update({
+  id: '/login/$',
+  path: '/login/$',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AppRidesRideIdRoute = AppRidesRideIdRouteImport.update({
   id: '/rides/$rideId',
@@ -111,15 +111,15 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AppNotificationsRoute
   '/results': typeof AppResultsRoute
   '/search': typeof AppSearchRoute
-  '/login': typeof AuthLoginRoute
   '/onboarding': typeof AuthOnboardingRoute
-  '/register': typeof AuthRegisterRoute
   '/driver/active': typeof AppDriverActiveRoute
   '/driver/post': typeof AppDriverPostRoute
   '/driver/requests': typeof AppDriverRequestsRoute
   '/driver/trips': typeof AppDriverTripsRoute
   '/profile/$userId': typeof AppProfileUserIdRoute
   '/rides/$rideId': typeof AppRidesRideIdRoute
+  '/login/$': typeof AuthLoginSplatRoute
+  '/register/$': typeof AuthRegisterSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -127,15 +127,15 @@ export interface FileRoutesByTo {
   '/notifications': typeof AppNotificationsRoute
   '/results': typeof AppResultsRoute
   '/search': typeof AppSearchRoute
-  '/login': typeof AuthLoginRoute
   '/onboarding': typeof AuthOnboardingRoute
-  '/register': typeof AuthRegisterRoute
   '/driver/active': typeof AppDriverActiveRoute
   '/driver/post': typeof AppDriverPostRoute
   '/driver/requests': typeof AppDriverRequestsRoute
   '/driver/trips': typeof AppDriverTripsRoute
   '/profile/$userId': typeof AppProfileUserIdRoute
   '/rides/$rideId': typeof AppRidesRideIdRoute
+  '/login/$': typeof AuthLoginSplatRoute
+  '/register/$': typeof AuthRegisterSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -145,9 +145,7 @@ export interface FileRoutesById {
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/results': typeof AppResultsRoute
   '/_app/search': typeof AppSearchRoute
-  '/_auth/login': typeof AuthLoginRoute
   '/_auth/onboarding': typeof AuthOnboardingRoute
-  '/_auth/register': typeof AuthRegisterRoute
   '/_app/': typeof AppIndexRoute
   '/_app/driver/active': typeof AppDriverActiveRoute
   '/_app/driver/post': typeof AppDriverPostRoute
@@ -155,6 +153,8 @@ export interface FileRoutesById {
   '/_app/driver/trips': typeof AppDriverTripsRoute
   '/_app/profile/$userId': typeof AppProfileUserIdRoute
   '/_app/rides/$rideId': typeof AppRidesRideIdRoute
+  '/_auth/login/$': typeof AuthLoginSplatRoute
+  '/_auth/register/$': typeof AuthRegisterSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -164,15 +164,15 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/results'
     | '/search'
-    | '/login'
     | '/onboarding'
-    | '/register'
     | '/driver/active'
     | '/driver/post'
     | '/driver/requests'
     | '/driver/trips'
     | '/profile/$userId'
     | '/rides/$rideId'
+    | '/login/$'
+    | '/register/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -180,15 +180,15 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/results'
     | '/search'
-    | '/login'
     | '/onboarding'
-    | '/register'
     | '/driver/active'
     | '/driver/post'
     | '/driver/requests'
     | '/driver/trips'
     | '/profile/$userId'
     | '/rides/$rideId'
+    | '/login/$'
+    | '/register/$'
   id:
     | '__root__'
     | '/_app'
@@ -197,9 +197,7 @@ export interface FileRouteTypes {
     | '/_app/notifications'
     | '/_app/results'
     | '/_app/search'
-    | '/_auth/login'
     | '/_auth/onboarding'
-    | '/_auth/register'
     | '/_app/'
     | '/_app/driver/active'
     | '/_app/driver/post'
@@ -207,6 +205,8 @@ export interface FileRouteTypes {
     | '/_app/driver/trips'
     | '/_app/profile/$userId'
     | '/_app/rides/$rideId'
+    | '/_auth/login/$'
+    | '/_auth/register/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -237,25 +237,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_auth/register': {
-      id: '/_auth/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof AuthRegisterRouteImport
-      parentRoute: typeof AuthRoute
-    }
     '/_auth/onboarding': {
       id: '/_auth/onboarding'
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthOnboardingRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/login': {
-      id: '/_auth/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_app/search': {
@@ -285,6 +271,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/bookings'
       preLoaderRoute: typeof AppBookingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_auth/register/$': {
+      id: '/_auth/register/$'
+      path: '/register/$'
+      fullPath: '/register/$'
+      preLoaderRoute: typeof AuthRegisterSplatRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/login/$': {
+      id: '/_auth/login/$'
+      path: '/login/$'
+      fullPath: '/login/$'
+      preLoaderRoute: typeof AuthLoginSplatRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_app/rides/$rideId': {
       id: '/_app/rides/$rideId'
@@ -362,15 +362,15 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AuthRouteChildren {
-  AuthLoginRoute: typeof AuthLoginRoute
   AuthOnboardingRoute: typeof AuthOnboardingRoute
-  AuthRegisterRoute: typeof AuthRegisterRoute
+  AuthLoginSplatRoute: typeof AuthLoginSplatRoute
+  AuthRegisterSplatRoute: typeof AuthRegisterSplatRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
-  AuthLoginRoute: AuthLoginRoute,
   AuthOnboardingRoute: AuthOnboardingRoute,
-  AuthRegisterRoute: AuthRegisterRoute,
+  AuthLoginSplatRoute: AuthLoginSplatRoute,
+  AuthRegisterSplatRoute: AuthRegisterSplatRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

@@ -1,20 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SignIn } from "@clerk/clerk-react";
+import { SignUp } from "@clerk/clerk-react";
 
-export const Route = createFileRoute("/_auth/login")({
-  component: LoginPage,
+export const Route = createFileRoute("/_auth/register/$")({
+  component: RegisterPage,
 });
 
-function LoginPage() {
+function RegisterPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] px-4">
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold text-brand-dark">Waka2Gether</h1>
         <p className="text-muted-foreground mt-2">
-          Your ride-sharing community in Cameroon
+          Join the ride-sharing community
         </p>
       </div>
-      <SignIn routing="path" path="/login" afterSignInUrl="/" signUpUrl="/register" />
+      <SignUp routing="path" path="/register" afterSignUpUrl="/onboarding" signInUrl="/login" />
     </div>
   );
 }
