@@ -66,7 +66,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; auth
           "Mobile-first ride sharing for local communities in Cameroon.",
       },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "stylesheet", href: appCss },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
