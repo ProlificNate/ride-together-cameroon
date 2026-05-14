@@ -9,7 +9,7 @@ interface StarRatingProps {
 }
 
 export function StarRating({
-  value,
+  value = 0,
   size = "sm",
   showNumber = true,
   className,
@@ -40,7 +40,7 @@ export function StarRating({
       </span>
       {showNumber && (
         <span className="text-xs font-medium text-foreground">
-          {value.toFixed(1)}
+          {Number(value || 0).toFixed(1)}
         </span>
       )}
     </span>

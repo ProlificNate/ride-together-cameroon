@@ -77,7 +77,7 @@ function PostTripPage() {
     },
     onError: (err: any) => {
       console.error(err);
-      toast.error("Could not post trip.");
+      toast.error(err.message || "Could not post trip.");
     },
   });
 

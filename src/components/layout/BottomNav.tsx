@@ -4,12 +4,7 @@ import { authStore } from "@/store/authStore";
 import { notificationStore } from "@/store/notificationStore";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { to: "/" as const, icon: Home, label: "Home" },
-  { to: "/search" as const, icon: Search, label: "Search" },
-  { to: "/driver/trips" as const, icon: Car, label: "Trips" },
-  { to: "/profile/$userId" as const, params: { userId: "me" }, icon: User, label: "Profile" },
-];
+import { Inbox, Calendar } from "lucide-react";
 
 export function BottomNav() {
   const location = useLocation();
@@ -17,6 +12,20 @@ export function BottomNav() {
   const role = authStore((s) => s.role);
   const unread = notificationStore((s) => s.unreadCount);
   const showFab = role === "driver" || role === "both";
+
+  const tabs = [
+    { to: "/" as const, icon: Home, label: "Home" },
+    { to: "/search" as const, icon: Search, label: "Search" },
+  ];
+
+  if (showFab) {
+    tabs.push({ to: "/driver/requests" as const, icon: Inbox, label: "Inbox" });
+    tabs.push({ to: "/driver/trips" as const, icon: Car, label: "Trips" });
+  } else {
+    tabs.push({ to: "/bookings" as const, icon: Calendar, label: "Bookings" });
+  }
+
+  tabs.push({ to: "/profile/$userId" as const, params: { userId: "me" }, icon: User, label: "Profile" });
 
   return (
     <>
@@ -29,8 +38,11 @@ export function BottomNav() {
           <Plus className="h-6 w-6" />
         </Link>
       )}
-      <nav className="fixed bottom-0 inset-x-0 z-20 h-16 bg-background border-t border-border/40 grid grid-cols-4">
-        {TABS.map((tab) => {
+      <nav className={cn(
+        "fixed bottom-0 inset-x-0 z-20 h-16 bg-background border-t border-border/40 grid",
+        tabs.length === 5 ? "grid-cols-5" : "grid-cols-4"
+      )}>
+        {tabs.map((tab) => {
           const to = tab.to as string;
           const active =
             to === "/"

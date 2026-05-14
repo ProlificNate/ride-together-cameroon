@@ -90,8 +90,15 @@ function ResultsList() {
         query = query.ilike("destination", `%${params.destination}%`);
       }
       if (params.date) {
-        query = query.gte("departure_time", `${params.date}T00:00:00Z`)
-                     .lte("departure_time", `${params.date}T23:59:59Z`);
+        const datePart = params.date.split("T")[0];
+        const todayStr = new Date().toISOString().slice(0, 10);
+        
+        let startTime = `${datePart}T00:00:00`;
+        if (datePart <= todayStr) {
+           startTime = new Date().toISOString();
+        }
+        
+        query = query.gte("departure_time", startTime);
       } else {
         query = query.gte("departure_time", new Date().toISOString());
       }

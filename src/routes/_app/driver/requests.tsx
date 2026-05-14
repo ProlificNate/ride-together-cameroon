@@ -180,14 +180,15 @@ function RequestsList() {
         .from("bookings")
         .select(`
           *,
-          trip:trips!bookings_trip_id_fkey(*),
+          trip:trips!inner(*),
           rider:profiles!bookings_rider_id_fkey(*)
         `)
         .eq("status", "pending")
         .eq("trip.driver_id", userId);
       
       if (error) throw error;
-      return (data ?? []).map(mapBooking);
+      const validBookings = (data ?? []).filter(b => b.trip && b.rider);
+      return validBookings.map(mapBooking);
     },
   });
   
