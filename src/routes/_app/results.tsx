@@ -2,7 +2,8 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
-import { searchTripsOptions } from "@/api/trips";
+import { createTripApi } from "@/api/trips";
+import { useAxios } from "@/hooks/useAxios";
 import { TripCard } from "@/components/trip/TripCard";
 import { MapView } from "@/components/map/MapView";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,7 +44,11 @@ function CardSkeleton() {
 function ResultsList() {
   const params = Route.useSearch();
   const navigate = useNavigate();
-  const { data: trips } = useSuspenseQuery(searchTripsOptions(params));
+  const client = useAxios();
+  const { data: trips } = useSuspenseQuery({
+    queryKey: ["trips", "search", params],
+    queryFn: () => createTripApi(client).search(params),
+  });
 
   if (trips.length === 0) {
     return (

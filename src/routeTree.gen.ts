@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AuthVerifyPhoneRouteImport } from './routes/_auth/verify-phone'
 import { Route as AuthRegisterRouteImport } from './routes/_auth/register'
+import { Route as AuthOnboardingRouteImport } from './routes/_auth/onboarding'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AppSearchRouteImport } from './routes/_app/search'
 import { Route as AppResultsRouteImport } from './routes/_app/results'
@@ -39,14 +39,14 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AuthVerifyPhoneRoute = AuthVerifyPhoneRouteImport.update({
-  id: '/verify-phone',
-  path: '/verify-phone',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthOnboardingRoute = AuthOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
@@ -112,8 +112,8 @@ export interface FileRoutesByFullPath {
   '/results': typeof AppResultsRoute
   '/search': typeof AppSearchRoute
   '/login': typeof AuthLoginRoute
+  '/onboarding': typeof AuthOnboardingRoute
   '/register': typeof AuthRegisterRoute
-  '/verify-phone': typeof AuthVerifyPhoneRoute
   '/driver/active': typeof AppDriverActiveRoute
   '/driver/post': typeof AppDriverPostRoute
   '/driver/requests': typeof AppDriverRequestsRoute
@@ -128,8 +128,8 @@ export interface FileRoutesByTo {
   '/results': typeof AppResultsRoute
   '/search': typeof AppSearchRoute
   '/login': typeof AuthLoginRoute
+  '/onboarding': typeof AuthOnboardingRoute
   '/register': typeof AuthRegisterRoute
-  '/verify-phone': typeof AuthVerifyPhoneRoute
   '/driver/active': typeof AppDriverActiveRoute
   '/driver/post': typeof AppDriverPostRoute
   '/driver/requests': typeof AppDriverRequestsRoute
@@ -146,8 +146,8 @@ export interface FileRoutesById {
   '/_app/results': typeof AppResultsRoute
   '/_app/search': typeof AppSearchRoute
   '/_auth/login': typeof AuthLoginRoute
+  '/_auth/onboarding': typeof AuthOnboardingRoute
   '/_auth/register': typeof AuthRegisterRoute
-  '/_auth/verify-phone': typeof AuthVerifyPhoneRoute
   '/_app/': typeof AppIndexRoute
   '/_app/driver/active': typeof AppDriverActiveRoute
   '/_app/driver/post': typeof AppDriverPostRoute
@@ -165,8 +165,8 @@ export interface FileRouteTypes {
     | '/results'
     | '/search'
     | '/login'
+    | '/onboarding'
     | '/register'
-    | '/verify-phone'
     | '/driver/active'
     | '/driver/post'
     | '/driver/requests'
@@ -181,8 +181,8 @@ export interface FileRouteTypes {
     | '/results'
     | '/search'
     | '/login'
+    | '/onboarding'
     | '/register'
-    | '/verify-phone'
     | '/driver/active'
     | '/driver/post'
     | '/driver/requests'
@@ -198,8 +198,8 @@ export interface FileRouteTypes {
     | '/_app/results'
     | '/_app/search'
     | '/_auth/login'
+    | '/_auth/onboarding'
     | '/_auth/register'
-    | '/_auth/verify-phone'
     | '/_app/'
     | '/_app/driver/active'
     | '/_app/driver/post'
@@ -237,18 +237,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_auth/verify-phone': {
-      id: '/_auth/verify-phone'
-      path: '/verify-phone'
-      fullPath: '/verify-phone'
-      preLoaderRoute: typeof AuthVerifyPhoneRouteImport
-      parentRoute: typeof AuthRoute
-    }
     '/_auth/register': {
       id: '/_auth/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof AuthRegisterRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/onboarding': {
+      id: '/_auth/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthOnboardingRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/login': {
@@ -363,14 +363,14 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface AuthRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthOnboardingRoute: typeof AuthOnboardingRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
-  AuthVerifyPhoneRoute: typeof AuthVerifyPhoneRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
+  AuthOnboardingRoute: AuthOnboardingRoute,
   AuthRegisterRoute: AuthRegisterRoute,
-  AuthVerifyPhoneRoute: AuthVerifyPhoneRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
@@ -382,3 +382,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

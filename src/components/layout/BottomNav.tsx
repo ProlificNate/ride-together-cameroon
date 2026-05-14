@@ -8,13 +8,13 @@ const TABS = [
   { to: "/" as const, icon: Home, label: "Home" },
   { to: "/search" as const, icon: Search, label: "Search" },
   { to: "/driver/trips" as const, icon: Car, label: "Trips" },
-  { to: "/profile/me" as const, icon: User, label: "Profile" },
+  { to: "/profile/$userId" as const, params: { userId: "me" }, icon: User, label: "Profile" },
 ];
 
 export function BottomNav() {
   const location = useLocation();
   const path = location.pathname;
-  const role = authStore((s) => s.user?.role);
+  const role = authStore((s) => s.role);
   const unread = notificationStore((s) => s.unreadCount);
   const showFab = role === "driver" || role === "both";
 
@@ -37,11 +37,12 @@ export function BottomNav() {
               ? path === "/"
               : path === to || path.startsWith(to + "/");
           const Icon = tab.icon;
-          const isProfile = tab.to === "/profile/me";
+          const isProfile = tab.to === "/profile/$userId";
           return (
             <Link
-              key={tab.to}
-              to={tab.to}
+              key={tab.label}
+              to={tab.to as any}
+              params={tab.params as any}
               className={cn(
                 "flex flex-col items-center justify-center gap-1 min-h-[44px]",
                 active ? "text-primary" : "text-muted-foreground",

@@ -1,10 +1,21 @@
-// Stub — VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are set in .env
-// but the real client is NOT initialised in Turn 1.
-// Replace this entire file with the real createClient() call in Turn 2.
+import { createClient } from "@supabase/supabase-js";
 
-export const supabase = {
-  auth: {
-    getSession: async () => ({ data: { session: null }, error: null }),
-    signOut: async () => ({ error: null }),
-  },
-} as const;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string;
+
+// Anonymous client — for public reads and realtime subscriptions
+export const supabase = createClient(supabaseUrl, supabaseKey);
+
+/**
+ * Returns a Supabase client authenticated with a Clerk JWT.
+ * The token must come from `getToken({ template: "supabase" })` in Clerk.
+ * This lets Supabase RLS policies verify the caller via auth.jwt() ->> 'sub'.
+ */
+export function supabaseWithToken(token: string) {
+  return createClient(supabaseUrl, supabaseKey, {
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
+    },
+    auth: { persistSession: false },
+  });
+}

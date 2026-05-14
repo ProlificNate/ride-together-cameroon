@@ -1,9 +1,10 @@
 import type { Trip } from "@/types";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StarRating } from "@/components/ui/StarRating";
 import { TripStatusBadge } from "./TripStatusBadge";
 import { formatPrice, formatTripTime } from "@/lib/format";
 import { MapPin, Users, Clock, BadgeCheck } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
 
 interface TripCardProps {
   trip: Trip;
@@ -20,14 +21,17 @@ function initials(name: string): string {
 }
 
 export function TripCard({ trip, onClick }: TripCardProps) {
+  const navigate = useNavigate();
+  const handleClick = onClick ?? (() => navigate({ to: "/rides/$rideId", params: { rideId: trip.id } }));
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={handleClick}
       className="block w-full text-left border border-border rounded-xl p-4 bg-card hover:border-primary/40 transition-colors min-h-[44px]"
     >
       <div className="flex items-start gap-3">
         <Avatar className="h-10 w-10">
+          <AvatarImage src={trip.driver.avatarUrl ?? undefined} />
           <AvatarFallback className="bg-brand-light text-brand-dark text-sm font-semibold">
             {initials(trip.driver.name)}
           </AvatarFallback>

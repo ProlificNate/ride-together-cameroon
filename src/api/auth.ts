@@ -13,6 +13,7 @@ export async function loginWithPhone(
       id: "me",
       name: "Test User",
       phone,
+      carPlate: null,
       avatarUrl: null,
       avgRating: 0,
       reviewCount: 0,

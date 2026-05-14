@@ -1,7 +1,10 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { Suspense, useState } from "react";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { pendingRequestsOptions, respondToBooking, tripKeys } from "@/api/trips";
+import { createTripApi } from "@/api/trips";
+import { createBookingApi } from "@/api/bookings";
+import { useAxios } from "@/hooks/useAxios";
+import { useBookingRealtime } from "@/hooks/useBookingRealtime";
 import type { Booking } from "@/types";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { StarRating } from "@/components/ui/StarRating";
@@ -37,6 +40,7 @@ interface RequestRowProps {
 }
 
 function RequestRow({ booking, onResolved }: RequestRowProps) {
+  const client = useAxios();
   const [hidden, setHidden] = useState(false);
   const [status, setStatus] = useState<"pending" | "confirmed" | "declined">(
     "pending",
@@ -44,7 +48,7 @@ function RequestRow({ booking, onResolved }: RequestRowProps) {
 
   const mutation = useMutation({
     mutationFn: (action: "accept" | "decline") =>
-      respondToBooking(booking.id, action),
+      createBookingApi(client).respond(booking.id, action),
     onMutate: (action) => {
       setStatus(action === "accept" ? "confirmed" : "declined");
       if (action === "decline") {
@@ -117,13 +121,17 @@ function RequestRow({ booking, onResolved }: RequestRowProps) {
 }
 
 function RequestsList() {
-  const { data: bookings } = useSuspenseQuery(pendingRequestsOptions());
+  const client = useAxios();
+  const { data: bookings } = useSuspenseQuery({
+    queryKey: ["trips", "pending-requests"],
+    queryFn: () => createBookingApi(client).getPending(),
+  });
   const queryClient = useQueryClient();
   const [resolved, setResolved] = useState<Record<string, "confirmed" | "declined">>({});
 
   const handleResolved = (id: string, status: "confirmed" | "declined") => {
     setResolved((r) => ({ ...r, [id]: status }));
-    queryClient.invalidateQueries({ queryKey: tripKeys.pendingRequests() });
+    queryClient.invalidateQueries({ queryKey: ["trips", "pending-requests"] });
   };
 
   const visiblePending = bookings.filter(
@@ -165,6 +173,7 @@ function TripGroup({
 }) {
   const [open, setOpen] = useState(true);
   const trip = items[0].trip;
+  useBookingRealtime(trip.id);
   return (
     <div>
       <button
