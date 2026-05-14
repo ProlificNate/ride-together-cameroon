@@ -207,9 +207,10 @@ function RideDetailContent() {
       setBookingState("done");
       toast.success("Request sent!");
     },
-    onError: () => {
+    onError: (err: any) => {
       setBookingState("idle");
-      toast.error("Could not send request. Try again.");
+      console.error(err);
+      toast.error(err.message || "Could not send request. Try again.");
     },
   });
 
@@ -277,7 +278,7 @@ function RideDetailContent() {
             <div className="flex items-center gap-1.5 mt-0.5">
               <StarRating value={trip.driver.avgRating} size="md" showNumber={false} />
               <span className="text-sm text-muted-foreground">
-                {trip.driver.avgRating.toFixed(1)} ({trip.driver.reviewCount} reviews)
+                {Number(trip.driver.avgRating || 0).toFixed(1)} ({trip.driver.reviewCount} reviews)
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">Member since {memberSince}</p>
