@@ -16,6 +16,11 @@ app.use(clerkMiddleware());
 app.use("/trips", requireAuth, tripsRouter);
 app.use("/bookings", requireAuth, bookingsRouter);
 
+// Healthcheck endpoint
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Waka2Gether Server running on port ${PORT}`);
