@@ -35,6 +35,7 @@ function PostTripPage() {
     register,
     handleSubmit,
     control,
+    watch,
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -47,6 +48,9 @@ function PostTripPage() {
       pricePerSeat: 500,
     },
   });
+
+  const origin = watch("origin");
+  const destination = watch("destination");
 
   const mutation = useMutation({
     mutationFn: async (d: FormData) => {
@@ -122,7 +126,7 @@ function PostTripPage() {
 
       <div>
         <Label className="mb-1 block text-sm">Route preview</Label>
-        <MapView height="160px" />
+        <MapView height="160px" origin={origin} destination={destination} />
       </div>
 
       <div className="grid grid-cols-2 gap-3">

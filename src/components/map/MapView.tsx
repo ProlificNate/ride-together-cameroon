@@ -1,30 +1,36 @@
+import { lazy, Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { MapPin } from "lucide-react";
+
+const MapViewInner = lazy(() => import("./MapViewInner"));
 
 interface MapViewProps {
   className?: string;
-  markers?: Array<{ lat: number; lng: number; label?: string }>;
   height?: string;
   label?: string;
+  origin?: string;
+  destination?: string;
 }
 
-export function MapView({
-  className,
-  height = "200px",
-  label = "Map loads here (Google Maps — Turn 2)",
-}: MapViewProps) {
+export function MapView(props: MapViewProps) {
   return (
     <div
       className={cn(
-        "w-full rounded-xl bg-muted border border-border/60 flex items-center justify-center text-muted-foreground text-xs",
-        className,
+        "relative w-full rounded-xl overflow-hidden border border-border/60 bg-muted flex flex-col items-center justify-center",
+        props.className
       )}
-      style={{ height }}
+      style={{ height: props.height || "200px" }}
     >
-      <div className="flex items-center gap-2">
-        <MapPin className="h-4 w-4" />
-        {label}
-      </div>
+      <Suspense
+        fallback={
+          <div className="flex flex-col items-center justify-center text-muted-foreground">
+            <Loader2 className="w-6 h-6 animate-spin mb-2" />
+            <span className="text-xs font-medium">Loading Map...</span>
+          </div>
+        }
+      >
+        <MapViewInner {...props} />
+      </Suspense>
     </div>
   );
 }

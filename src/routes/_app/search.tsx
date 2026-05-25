@@ -87,7 +87,7 @@ function SearchPage() {
 
       <div>
         <Label className="mb-1 block">Showing your area</Label>
-        <MapView height="180px" />
+        <MapView height="180px" origin={origin} destination={destination} />
       </div>
 
       <Button type="submit" className="w-full h-11" disabled={!canSearch}>

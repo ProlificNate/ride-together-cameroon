@@ -18,10 +18,16 @@ export function BottomNav() {
     { to: "/search" as const, icon: Search, label: "Search" },
   ];
 
-  if (showFab) {
+  if (role === "both") {
+    // Both rider and driver — show all tabs
+    tabs.push({ to: "/bookings" as const, icon: Calendar, label: "Bookings" });
+    tabs.push({ to: "/driver/requests" as const, icon: Inbox, label: "Inbox" });
+    tabs.push({ to: "/driver/trips" as const, icon: Car, label: "Trips" });
+  } else if (role === "driver") {
     tabs.push({ to: "/driver/requests" as const, icon: Inbox, label: "Inbox" });
     tabs.push({ to: "/driver/trips" as const, icon: Car, label: "Trips" });
   } else {
+    // Rider only
     tabs.push({ to: "/bookings" as const, icon: Calendar, label: "Bookings" });
   }
 
@@ -39,8 +45,8 @@ export function BottomNav() {
         </Link>
       )}
       <nav className={cn(
-        "fixed bottom-0 inset-x-0 z-20 h-16 bg-background border-t border-border/40 grid",
-        tabs.length === 5 ? "grid-cols-5" : "grid-cols-4"
+        "fixed bottom-0 inset-x-0 z-20 h-16 bg-background border-t border-border/40 grid max-w-md mx-auto inset-x-0",
+        tabs.length === 6 ? "grid-cols-6" : tabs.length === 5 ? "grid-cols-5" : "grid-cols-4"
       )}>
         {tabs.map((tab) => {
           const to = tab.to as string;
@@ -50,23 +56,24 @@ export function BottomNav() {
               : path === to || path.startsWith(to + "/");
           const Icon = tab.icon;
           const isProfile = tab.to === "/profile/$userId";
+          const isSixCol = tabs.length === 6;
           return (
             <Link
               key={tab.label}
               to={tab.to as any}
               params={tab.params as any}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 min-h-[44px]",
+                "flex flex-col items-center justify-center gap-0.5 min-h-[44px]",
                 active ? "text-primary" : "text-muted-foreground",
               )}
             >
               <span className="relative">
-                <Icon className="h-5 w-5" />
+                <Icon className={cn(isSixCol ? "h-4 w-4" : "h-5 w-5")} />
                 {isProfile && unread > 0 && (
                   <span className="absolute -top-0.5 -right-1 w-2 h-2 bg-red-500 rounded-full" />
                 )}
               </span>
-              <span className="text-[10px] font-medium">{tab.label}</span>
+              <span className={cn("font-medium", isSixCol ? "text-[9px]" : "text-[10px]")}>{tab.label}</span>
             </Link>
           );
         })}
