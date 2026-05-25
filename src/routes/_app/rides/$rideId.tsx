@@ -233,7 +233,7 @@ function RideDetailContent() {
     <div className="pb-28">
       {/* 1. Map strip — bleeds to screen edges */}
       <div className="-mx-4 -mt-3">
-        <MapView height="220px" label="Route preview" />
+        <MapView height="220px" label="Route preview" origin={trip.origin} destination={trip.destination} />
       </div>
 
       {/* 2. Floating trip summary card */}

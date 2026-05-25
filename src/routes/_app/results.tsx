@@ -143,9 +143,10 @@ function ResultsList() {
 }
 
 function ResultsPage() {
+  const params = Route.useSearch();
   return (
     <div className="space-y-4 pt-2">
-      <MapView height="160px" label="Routes preview" />
+      <MapView height="160px" label="Routes preview" origin={params.origin} destination={params.destination} />
       <Suspense
         fallback={
           <div className="space-y-3">
