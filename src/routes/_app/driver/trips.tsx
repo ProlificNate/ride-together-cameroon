@@ -47,9 +47,27 @@ function TripsList() {
     },
   });
 
-  const upcoming = trips.filter((t) => t.status === "confirmed" || t.status === "pending");
-  const active   = trips.filter((t) => t.status === "active");
-  const past     = trips.filter((t) => t.status === "completed" || t.status === "cancelled");
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfTomorrow = startOfToday + 24 * 60 * 60 * 1000;
+
+  const upcoming = trips.filter((t) => {
+    if (t.status === "completed" || t.status === "cancelled") return false;
+    const depTime = new Date(t.departureTime).getTime();
+    return depTime >= startOfTomorrow;
+  });
+
+  const active = trips.filter((t) => {
+    if (t.status === "completed" || t.status === "cancelled") return false;
+    const depTime = new Date(t.departureTime).getTime();
+    return depTime >= startOfToday && depTime < startOfTomorrow;
+  });
+
+  const past = trips.filter((t) => {
+    if (t.status === "completed" || t.status === "cancelled") return true;
+    const depTime = new Date(t.departureTime).getTime();
+    return depTime < startOfToday;
+  });
 
   const renderList = (list: Trip[], emptyMsg: string) =>
     list.length === 0 ? (

@@ -1,8 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSuspenseQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/clerk-react";
-import { supabaseWithToken } from "@/lib/supabaseClient";
+import { supabase, supabaseWithToken } from "@/lib/supabaseClient";
 import type { Booking } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { StarRating } from "@/components/ui/StarRating";
@@ -194,6 +194,28 @@ function RequestsList() {
   
   const queryClient = useQueryClient();
   const [resolved, setResolved] = useState<Record<string, "confirmed" | "declined">>({});
+
+  // ── Realtime: auto-refresh when new bookings arrive ────────────────────
+  useEffect(() => {
+    const channel = supabase
+      .channel("driver-inbox-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "bookings",
+        },
+        () => {
+          queryClient.invalidateQueries({ queryKey: ["trips", "pending-requests"] });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const handleResolved = (id: string, status: "confirmed" | "declined") => {
     setResolved((r) => ({ ...r, [id]: status }));

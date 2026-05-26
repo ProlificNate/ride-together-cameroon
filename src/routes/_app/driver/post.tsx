@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { MapView } from "@/components/map/MapView";
 import { MapPin, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { authStore } from "@/store/authStore";
 
 const schema = z.object({
   origin: z.string().min(3, "Enter a valid origin"),
@@ -23,6 +24,11 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export const Route = createFileRoute("/_app/driver/post")({
+  beforeLoad: () => {
+    if (authStore.getState().role === "rider") {
+      throw redirect({ to: "/" });
+    }
+  },
   component: PostTripPage,
 });
 

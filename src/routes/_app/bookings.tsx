@@ -91,9 +91,26 @@ function BookingsList() {
     );
   }
 
-  const pending   = bookings.filter((b) => b.status === "pending");
-  const confirmed = bookings.filter((b) => b.status === "confirmed");
-  const past      = bookings.filter((b) => ["completed", "cancelled", "declined"].includes(b.status));
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+  const pending = bookings.filter((b) => {
+    if (b.status !== "pending") return false;
+    const depTime = new Date(b.trip.departureTime as string).getTime();
+    return depTime >= startOfToday;
+  });
+
+  const confirmed = bookings.filter((b) => {
+    if (b.status !== "confirmed") return false;
+    const depTime = new Date(b.trip.departureTime as string).getTime();
+    return depTime >= startOfToday;
+  });
+
+  const past = bookings.filter((b) => {
+    if (["completed", "cancelled", "declined"].includes(b.status)) return true;
+    const depTime = new Date(b.trip.departureTime as string).getTime();
+    return depTime < startOfToday;
+  });
 
   const renderList = (list: BookingRow[], emptyMsg: string) => {
     if (list.length === 0) return <EmptyState message={emptyMsg} />;
