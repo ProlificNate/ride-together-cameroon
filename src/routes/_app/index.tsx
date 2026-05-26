@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabaseClient";
 import { TripCard } from "@/components/trip/TripCard";
 import type { Trip } from "@/types";
+import { authStore } from "@/store/authStore";
 
 export const Route = createFileRoute("/_app/")({
   component: HomePage,
@@ -86,13 +87,15 @@ function RecentTrips() {
 }
 
 function HomePage() {
+  const role = authStore((s) => s.role);
+
   return (
     <div className="space-y-6 pt-2 pb-4">
       <p className="text-center text-muted-foreground text-sm">
         Share the ride. Share the cost.
       </p>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${role === "rider" ? "grid-cols-1" : "grid-cols-2"}`}>
         <section className="bg-card border border-border rounded-xl p-4">
           <div className="flex items-center gap-2 mb-2">
             <Search className="h-4 w-4 text-primary" />
@@ -106,18 +109,20 @@ function HomePage() {
           </Button>
         </section>
 
-        <section className="bg-card border border-border rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Car className="h-4 w-4 text-primary" />
-            <h2 className="font-semibold text-sm">Offer seats</h2>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            Earn back fuel costs.
-          </p>
-          <Button asChild variant="outline" className="w-full h-9 text-sm">
-            <Link to="/driver/post">Post trip</Link>
-          </Button>
-        </section>
+        {role !== "rider" && (
+          <section className="bg-card border border-border rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <Car className="h-4 w-4 text-primary" />
+              <h2 className="font-semibold text-sm">Offer seats</h2>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3">
+              Earn back fuel costs.
+            </p>
+            <Button asChild variant="outline" className="w-full h-9 text-sm">
+              <Link to="/driver/post">Post trip</Link>
+            </Button>
+          </section>
+        )}
       </div>
 
       <Separator />

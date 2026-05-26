@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import {
   Outlet,
   createRootRouteWithContext,
@@ -7,6 +8,8 @@ import {
 } from "@tanstack/react-router";
 import { ClerkProvider, useAuth } from "@clerk/clerk-react";
 import { Toaster } from "@/components/ui/sonner";
+import { supabaseWithToken } from "@/lib/supabaseClient";
+import { authStore } from "@/store/authStore";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string;
 
@@ -56,6 +59,37 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient; auth
   errorComponent: ErrorComponent,
 });
 
+function SyncProfile() {
+  const { getToken, userId } = useAuth();
+  const setRole = authStore((s) => s.setRole);
+
+  useEffect(() => {
+    if (!userId) return;
+    
+    let isActive = true;
+    async function fetchRole() {
+      try {
+        const token = await getToken({ template: "supabase" });
+        if (!token) return;
+        
+        const db = supabaseWithToken(token);
+        const { data } = await db.from("profiles").select("role").eq("id", userId).single();
+        
+        if (isActive && data?.role) {
+          setRole(data.role);
+        }
+      } catch (err) {
+        console.error("Failed to sync profile role", err);
+      }
+    }
+    
+    fetchRole();
+    return () => { isActive = false; };
+  }, [userId, getToken, setRole]);
+
+  return null;
+}
+
 function AppContent() {
   const { queryClient } = Route.useRouteContext();
   const { userId } = useAuth();
@@ -67,6 +101,7 @@ function AppContent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <SyncProfile />
       <Outlet />
       <Toaster position="top-center" />
     </QueryClientProvider>
