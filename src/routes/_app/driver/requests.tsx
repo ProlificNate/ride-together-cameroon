@@ -59,10 +59,19 @@ function RequestRow({ booking, onResolved }: RequestRowProps) {
       
       // If accepted, decrement seats_left on the trip
       if (action === "accept") {
-        const { error: tripError } = await supabaseWithToken(token).rpc('decrement_seats', { 
-          trip_id: booking.tripId 
-        });
-        if (tripError) console.error("Could not decrement seats:", tripError);
+        const { data: tripData } = await supabaseWithToken(token)
+          .from("trips")
+          .select("seats_left")
+          .eq("id", booking.tripId)
+          .single();
+          
+        if (tripData && tripData.seats_left > 0) {
+          const { error: updateError } = await supabaseWithToken(token)
+            .from("trips")
+            .update({ seats_left: tripData.seats_left - 1 })
+            .eq("id", booking.tripId);
+          if (updateError) console.error("Could not decrement seats:", updateError);
+        }
       }
     },
     onMutate: (action) => {
