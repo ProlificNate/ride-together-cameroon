@@ -96,19 +96,19 @@ function BookingsList() {
 
   const pending = bookings.filter((b) => {
     if (b.status !== "pending") return false;
-    const depTime = new Date(b.trip.departureTime as string).getTime();
+    const depTime = new Date(b.trip.departure_time as string).getTime();
     return depTime >= startOfToday;
   });
 
   const confirmed = bookings.filter((b) => {
     if (b.status !== "confirmed") return false;
-    const depTime = new Date(b.trip.departureTime as string).getTime();
+    const depTime = new Date(b.trip.departure_time as string).getTime();
     return depTime >= startOfToday;
   });
 
   const past = bookings.filter((b) => {
     if (["completed", "cancelled", "declined"].includes(b.status)) return true;
-    const depTime = new Date(b.trip.departureTime as string).getTime();
+    const depTime = new Date(b.trip.departure_time as string).getTime();
     return depTime < startOfToday;
   });
 
